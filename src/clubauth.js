@@ -16,17 +16,17 @@ export async function makeLoginLink(env, claimId, minutes = 30) {
   return `${SITE}/club.html?login=${t}`;
 }
 
-export async function sendLoginEmail(env, claim, link, minutes = 30) {
+export async function sendLoginEmail(env, claim, link, minutes = 30, intro = "") {
   const life = minutes >= 120 ? `${Math.round(minutes / 60)} hours` : `${minutes} minutes`;
   const html = `<!DOCTYPE html><html><body style="font-family:Arial,Helvetica,sans-serif;color:#0d1b3d;font-size:15px;line-height:1.55;max-width:560px">
 <p>Hi ${esc(String(claim.name || "").split(/\s+/)[0] || "there")},</p>
-<p>Here's your sign-in link to manage <b>${esc(claim.venue || "your listing")}</b> on All Access Padel.</p>
+${intro ? `<p>${esc(intro)}</p>` : ""}<p>Here's your sign-in link to manage <b>${esc(claim.venue || "your listing")}</b> on All Access Padel.</p>
 <p style="margin:22px 0"><a href="${link}" style="background:#0d1b3d;color:#fff;text-decoration:none;font-weight:700;padding:12px 20px;border-radius:6px;display:inline-block">Sign in</a></p>
 <p>The link works once and expires in ${life}. You'll stay signed in on that device for ${SESSION_DAYS} days. To sign in again later, go to <a href="${SITE}/club.html" style="color:#2457d6">allaccesspadel.co.uk/club.html</a> and enter this email address.</p>
 <p>If you didn't ask for this, you can ignore it. Nobody can sign in without access to this inbox.</p>
 <p>All Access Padel</p>
 <p style="font-size:12px;color:#4d5673">If the button doesn't work, copy this into your browser: ${esc(link)}</p></body></html>`;
-  const text = `Here's your sign-in link to manage ${claim.venue || "your listing"} on All Access Padel:\n\n${link}\n\nThe link works once and expires in ${life}. You'll stay signed in on that device for ${SESSION_DAYS} days. To sign in again later, go to ${SITE}/club.html and enter this email address.\n\nIf you didn't ask for this, you can ignore it.`;
+  const text = `${intro ? intro + "\n\n" : ""}Here's your sign-in link to manage ${claim.venue || "your listing"} on All Access Padel:\n\n${link}\n\nThe link works once and expires in ${life}. You'll stay signed in on that device for ${SESSION_DAYS} days. To sign in again later, go to ${SITE}/club.html and enter this email address.\n\nIf you didn't ask for this, you can ignore it.`;
   return sendEmail(env, { to: claim.email, subject: `Sign in to manage ${claim.venue || "your listing"}`, html, text, replyTo: { email: "joe@allaccesspadel.com", name: "Joe Steele" }, sender: FROM });
 }
 
@@ -69,4 +69,17 @@ export async function onRequestPost({ request, env }) {
     try { await sendLoginEmail(env, c, await makeLoginLink(env, c.id)); } catch (e) { console.error("club login email", e); }
   }
   return done;
+}
+
+// One-off: tell every verified club about the new sign-in and send each a 24-hour link.
+export const SIGNIN_NOTICE = "We've made managing your listing more secure and easier. Instead of a permanent private link, you now sign in with your email address, so your old link no longer works. Your changes also now go live straight away, and you can add your Instagram, Facebook, TikTok and X links.";
+export async function notifyVerifiedClubs(env) {
+  const { results } = await env.DB.prepare("SELECT c.id, c.name, c.email, c.venue_id, v.name AS venue FROM claims c LEFT JOIN venues v ON v.id = c.venue_id WHERE c.status = 'approved' ORDER BY c.created DESC").all();
+  const seen = new Set(); const out = [];
+  for (const c of results || []) {
+    const k = String(c.email).toLowerCase() + "|" + c.venue_id; if (seen.has(k)) continue; seen.add(k);
+    try { await sendLoginEmail(env, c, await makeLoginLink(env, c.id, 24 * 60), 24 * 60, SIGNIN_NOTICE); out.push(c.venue + ": sent"); }
+    catch (e) { out.push(c.venue + ": " + e.message); }
+  }
+  return out;
 }
