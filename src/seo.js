@@ -1,5 +1,6 @@
 // Server-rendered pages for search engines and AI crawlers:
 // /venues/:id, /padel-courts, /padel-courts/:area, /sitemap.xml, /llms.txt
+import { priceIndexPage, priceIndexCsv, INDEX_PATH } from "./priceindex.js";
 import { GUIDES } from "./guides.js";
 import { KIT, kitBody } from "./kit.js";
 import { pricesIndex, cityPricePage, cityPages } from "./prices.js";
@@ -247,7 +248,7 @@ export async function seoRoute(request, env) {
   if (p === "/rules" || p === "/padel-rules") return Response.redirect(`${origin}/guides/padel-rules`, 301);
   if (p === "/shop") return Response.redirect(`${origin}/kit`, 301);
   if (p === "/badge.svg") return new Response(badgeSvg(url.searchParams.get("style") === "dark" ? "dark" : "light"), { headers: { "content-type": "image/svg+xml", "cache-control": "public, max-age=86400", "access-control-allow-origin": "*" } });
-  if (!(p === "/about" || p === "/contact" || p === "/privacy" || p === "/add" || p === "/for-clubs" || p === "/padel-prices" || p.startsWith("/padel-prices/") || p === "/padel" || p.startsWith("/padel/") || p === "/padel-courts" || p.startsWith("/padel-courts/") || p.startsWith("/venues/") || p === "/guides" || p.startsWith("/guides/") || p === "/kit" || p === "/news" || p === "/news.xml" || p === "/sitemap.xml" || p === "/llms.txt" || p === "/robots.txt")) return null;
+  if (!(p === "/about" || p === "/contact" || p === "/privacy" || p === "/add" || p === "/for-clubs" || p === "/padel-prices" || p.startsWith("/padel-prices/") || p === "/padel-price-index" || p === "/padel-price-index.csv" || p === "/padel" || p.startsWith("/padel/") || p === "/padel-courts" || p.startsWith("/padel-courts/") || p.startsWith("/venues/") || p === "/guides" || p.startsWith("/guides/") || p === "/kit" || p === "/news" || p === "/news.xml" || p === "/sitemap.xml" || p === "/llms.txt" || p === "/robots.txt")) return null;
   if (p === "/robots.txt") return new Response(`# All Access Padel welcomes search engines and AI assistants.
 User-agent: *
 Allow: /
@@ -281,7 +282,7 @@ Sitemap: ${origin}/sitemap.xml
   const towns = await loadTowns(env);
 
   if (p === "/sitemap.xml") {
-    const urls = [`${origin}/`, `${origin}/padel-courts`, `${origin}/guides`, `${origin}/kit`, `${origin}/news`, `${origin}/padel`, `${origin}/padel-prices`, `${origin}/for-clubs`, `${origin}/about`, `${origin}/add`, ...cityPages(all, towns).map(g => `${origin}/padel-prices/${g.hub.slug}`), ...GUIDES.map(g => `${origin}/guides/${g.slug}`), ...townsWithCourts(towns, all).map(t => `${origin}/padel/${t.slug}`), ...areas.map(a => `${origin}/padel-courts/${a.slug}`), ...all.map(v => `${origin}/venues/${v.id}`)];
+    const urls = [`${origin}/`, `${origin}/padel-courts`, `${origin}/guides`, `${origin}/kit`, `${origin}/news`, `${origin}/padel`, `${origin}/padel-prices`, `${origin}${INDEX_PATH}`, `${origin}/for-clubs`, `${origin}/about`, `${origin}/add`, ...cityPages(all, towns).map(g => `${origin}/padel-prices/${g.hub.slug}`), ...GUIDES.map(g => `${origin}/guides/${g.slug}`), ...townsWithCourts(towns, all).map(t => `${origin}/padel/${t.slug}`), ...areas.map(a => `${origin}/padel-courts/${a.slug}`), ...all.map(v => `${origin}/venues/${v.id}`)];
     const body = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `<url><loc>${esc(u)}</loc></url>`).join("\n")}\n</urlset>`;
     return new Response(body, { headers: { "content-type": "application/xml", "cache-control": "public, max-age=3600" } });
   }
@@ -295,6 +296,7 @@ The venue list is built from the LTA's padel court finder plus our own research.
 ## Key pages
 - [Find padel courts near a postcode](${origin}/): interactive search, map and filters
 - [Padel courts by town](${origin}/padel): a page for every UK town and city, listing the nearest padel courts with indoor options, prices and booking links
+- [UK Padel Price Index](${origin}${INDEX_PATH}): typical off-peak and peak padel court prices across the UK, city by city, with downloadable data
 - [Padel prices compared](${origin}/padel-prices): published court hire prices at UK padel clubs, cheapest first, with city comparisons
 - [Padel courts by area](${origin}/padel-courts): every area with a padel venue, grouped by country
 - [Sitemap](${origin}/sitemap.xml): every venue and area page
@@ -313,6 +315,8 @@ ${areas.map(a => `- [Padel courts in ${a.name}](${origin}/padel-courts/${a.slug}
   }
   if (p === "/padel-courts") return html(indexPage(origin, areas, all.length));
   if (p === "/contact") return Response.redirect(`${origin}/about#contact`, 301);
+  if (p === INDEX_PATH) return html(priceIndexPage({ origin, venues: all, towns, esc, page }), 900);
+  if (p === INDEX_PATH + ".csv") return new Response(priceIndexCsv(all, towns, origin), { headers: { "content-type": "text/csv; charset=utf-8", "content-disposition": "attachment; filename=uk-padel-price-index.csv", "cache-control": "public, max-age=3600", "access-control-allow-origin": "*" } });
   if (p === "/about") return html(aboutPage({ origin, page, total: all.length }));
   if (p === "/privacy") return html(privacyPage({ origin, page }));
   if (p === "/add") return html(addPage({ origin, page }));

@@ -67,6 +67,7 @@ export function pricesIndex({ origin, venues, towns, esc, page, year }) {
 <h1>Padel prices in the UK</h1>
 <p class="lead">We compare the published court prices at <b>${priced.length} UK padel clubs</b>. A court costs from <b>${gbp(s.lo)}</b> to <b>${gbp(s.hi)}</b> an hour, and the typical price is about <b>${gbp(s.median)}</b>. A court is shared by four players, so that's roughly <b>${each(s.median)} each</b>.</p>
 <p>Prices vary most by time: weekday mornings and early afternoons are off-peak and can be half the price of evenings and weekends. Members usually pay less. For the full picture, read <a href="/guides/how-much-does-padel-cost-uk">how much padel costs in the UK</a>.</p>
+<p class="cite" style="background:var(--card);border-left:6px solid var(--ball);padding:12px 16px">New: the <a href="/padel-price-index"><b>UK Padel Price Index</b></a>, with typical off-peak and peak prices city by city.</p>
 ${pages.length ? `<h2>Padel prices by city</h2><div class="cities">${pages.map(g => { const t = stats(g.items); return `<a class="city" href="/padel-prices/${esc(g.hub.slug)}"><b>${esc(g.hub.name)}</b>${gbp(t.lo)}–${gbp(t.hi)} per court/hr<br><span class="muted">${g.items.length} clubs compared</span></a>`; }).join("")}</div>` : ""}
 <h2>Every published padel price, cheapest first</h2>
 ${table(all, esc, true)}
