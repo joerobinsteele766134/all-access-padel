@@ -76,6 +76,7 @@ export async function onRequestPatch({ request, env }) {
       const prev = JSON.parse(e.prev || "{}");
       const keys = Object.keys(prev).filter(k => EDITABLE.includes(k));
       const stmts = [env.DB.prepare("UPDATE venue_edits SET status = 'rejected' WHERE id = ?").bind(id)];
+      if ("hidden" in prev) stmts.push(env.DB.prepare("UPDATE venues SET hidden = ? WHERE id = ?").bind(prev.hidden === "yes" ? 1 : 0, e.venue_id));
       if (keys.length) stmts.push(env.DB.prepare(`UPDATE venues SET ${keys.map(k => `${k} = ?`).join(", ")}, updated = ? WHERE id = ?`)
         .bind(...keys.map(k => prev[k] || null), Date.now(), e.venue_id));
       await env.DB.batch(stmts);

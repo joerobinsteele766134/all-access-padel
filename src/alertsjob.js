@@ -18,7 +18,7 @@ export async function runAlerts(env) {
 
   const last = Number((await env.DB.prepare("SELECT v FROM settings WHERE k = 'alerts_last_run'").first())?.v || Date.now());
   const now = Date.now();
-  const fresh = (await env.DB.prepare("SELECT id, name, postcode, lat, lng, courts, about FROM venues WHERE added > ? AND added <= ?").bind(last, now).all()).results;
+  const fresh = (await env.DB.prepare("SELECT id, name, postcode, lat, lng, courts, about FROM venues WHERE added > ? AND added <= ? AND IFNULL(hidden, 0) = 0").bind(last, now).all()).results;
   let sent = 0, welcomed = 0, failed = 0;
   for (const s of subs) {
     const u = `${ORIGIN}/api/alerts?unsub=${s.token}`;

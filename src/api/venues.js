@@ -9,6 +9,7 @@ export async function onRequestGet({ env }) {
             CASE WHEN v.featured_until > strftime('%s','now')*1000 THEN 1 ELSE 0 END AS featured,
             r.avg AS rating, r.n AS reviews
      FROM venues v LEFT JOIN (SELECT venue_id, ROUND(AVG(rating),1) AS avg, COUNT(*) AS n FROM reviews WHERE status='approved' GROUP BY venue_id) r ON r.venue_id = v.id
+     WHERE IFNULL(v.hidden, 0) = 0
      ORDER BY v.name`
   ).all();
   return new Response(JSON.stringify(results), {

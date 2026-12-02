@@ -19,7 +19,7 @@ const year = () => new Date().getFullYear();
 
 async function allVenues(env) {
   const { results } = await env.DB.prepare(
-    "SELECT id, name, postcode, lat, lng, district, country, courts, lta, url, email, tel, about, deal, price, price_note, book_url, updated, hours, facilities, claimed, instagram, facebook, tiktok, x, CASE WHEN featured_until > strftime('%s','now')*1000 THEN 1 ELSE 0 END AS featured FROM venues ORDER BY name"
+    "SELECT id, name, postcode, lat, lng, district, country, courts, lta, url, email, tel, about, deal, price, price_note, book_url, updated, hours, facilities, claimed, instagram, facebook, tiktok, x, CASE WHEN featured_until > strftime('%s','now')*1000 THEN 1 ELSE 0 END AS featured FROM venues WHERE IFNULL(hidden, 0) = 0 ORDER BY name"
   ).all();
   return results;
 }
@@ -363,7 +363,13 @@ ${areas.map(a => `- [Padel courts in ${a.name}](${origin}/padel-courts/${a.slug}
   }
   if (p.startsWith("/venues/")) {
     const v = all.find(x => x.id === decodeURIComponent(p.slice(8)));
-    if (!v) return null;
+    if (!v) {
+      const h = await env.DB.prepare("SELECT name FROM venues WHERE id = ? AND hidden = 1").bind(decodeURIComponent(p.slice(8))).first();
+      if (!h) return null;
+      const r = page({ origin, path: p, robots: "noindex", title: `${h.name} | All Access Padel`, description: `${h.name} isn't listed on All Access Padel at the moment.`,
+        body: `<h1>${esc(h.name)}</h1><p>This club has paused its listing on All Access Padel for now.</p><p><a class="btn" href="/">Find other padel courts near you</a></p>` });
+      return new Response(r, { status: 404, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=300" } });
+    }
     const { results: reviews } = await env.DB.prepare("SELECT rating, title, body, name, created FROM reviews WHERE venue_id = ? AND status = 'approved' ORDER BY created DESC LIMIT 50").bind(v.id).all();
     const vnews = await latestNews(env, 5, v.id);
     const nt = nearestTowns(v.lat, v.lng, towns, 4);

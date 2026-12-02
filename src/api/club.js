@@ -27,7 +27,7 @@ export async function onRequestGet({ request, env }) {
   const no = needDb(env); if (no) return no;
   const c = await claimFor(request, env);
   if (!c) return json({ error: "Please sign in again." }, 401);
-  const v = await env.DB.prepare(`SELECT id, name, postcode, district, ${EDITABLE.join(", ")} FROM venues WHERE id = ?`).bind(c.venue_id).first();
+  const v = await env.DB.prepare(`SELECT id, name, postcode, district, IFNULL(hidden, 0) AS hidden, ${EDITABLE.join(", ")} FROM venues WHERE id = ?`).bind(c.venue_id).first();
   const pending = await env.DB.prepare("SELECT COUNT(*) AS n FROM venue_edits WHERE venue_id = ? AND status = 'pending'").bind(c.venue_id).first();
   return json({ venue: v, contact: c.name, pending: pending?.n || 0, facilities: FACILITIES });
 }
@@ -37,6 +37,21 @@ export async function onRequestPost({ request, env, ctx }) {
   const c = await claimFor(request, env);
   if (!c) return json({ error: "Please sign in again." }, 401);
   let b; try { b = await request.json(); } catch { return json({ error: "That didn't look right. Try again." }, 400); }
+  if (b.visibility === "hide" || b.visibility === "show") { // show or hide the whole listing
+    const hide = b.visibility === "hide" ? 1 : 0;
+    const v = await env.DB.prepare("SELECT name, IFNULL(hidden, 0) AS hidden FROM venues WHERE id = ?").bind(c.venue_id).first();
+    if (v.hidden === hide) return json({ ok: true, hidden: !!hide });
+    const id = newId();
+    await env.DB.batch([
+      env.DB.prepare("UPDATE venues SET hidden = ?, updated = ? WHERE id = ?").bind(hide, Date.now(), c.venue_id),
+      env.DB.prepare("INSERT INTO venue_edits (id, venue_id, claim_id, data, prev, status, created) VALUES (?,?,?,?,?, 'approved', ?)")
+        .bind(id, c.venue_id, c.id, JSON.stringify({ hidden: hide ? "yes" : "no" }), JSON.stringify({ hidden: hide ? "no" : "yes" }), Date.now()),
+    ]);
+    await background(ctx, mailJoe(env, `${hide ? "Listing hidden" : "Listing shown again"}: ${v.name}`, [
+      `${c.name} (verified) has ${hide ? "hidden" : "turned back on"} the listing for ${v.name}.`,
+      hide ? "It's off the site and out of search until they show it again." : "It's back on the site.", "", `Admin: ${ADMIN_URL}`], id));
+    return json({ ok: true, hidden: !!hide });
+  }
   const d = {
     about: clean(b.about, 600), deal: clean(b.deal, 300), price: clean(b.price, 80), price_note: clean(b.price_note, 200),
     hours: clean(b.hours, 120), courts: clean(b.courts, 60), tel: clean(b.tel, 40), email: clean(b.email, 120),
