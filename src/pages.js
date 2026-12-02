@@ -10,7 +10,7 @@ try{const r=await fetch("${url}",{method:"POST",headers:{"content-type":"applica
 catch(err){s.textContent=err.message}})}
 </script>`;
 
-const round = n => `${Math.floor(n / 50) * 50}+`; // "700+" reads better than an exact count that goes stale
+const round = n => n < 100 ? "hundreds of" : `${Math.floor(n / 50) * 50}+`; // "700+" reads better than an exact count that goes stale
 export function aboutPage({ origin, page, total }) {
   const body = `${formCss}<h1>About All Access Padel</h1>
 <p class="lead">All Access Padel is a free, independent guide to ${round(total)} padel courts across the UK. Search by postcode, compare court prices, find indoor courts and deals, then book direct with the club.</p>
