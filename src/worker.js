@@ -7,7 +7,6 @@ import * as reviews from "./api/reviews.js";
 import * as claims from "./api/claims.js";
 import * as club from "./api/club.js";
 import * as clublogin from "./clubauth.js";
-import { notifyVerifiedClubs } from "./clubauth.js";
 import * as news from "./api/news.js";
 import * as towns from "./api/towns.js";
 import * as contact from "./api/contact.js";
@@ -43,7 +42,6 @@ export default {
     return env.ASSETS.fetch(request);
   },
   async scheduled(event, env, ctx) {
-    if (event.cron === "25 13 2 12 *") { ctx.waitUntil(notifyVerifiedClubs(env).then(r => console.log("club notice", JSON.stringify(r)))); return; } // one-off, remove after 2 Dec
     // Every cron except the 9:30 alerts run is an outreach batch.
     if (event.cron !== "30 9 * * *") { ctx.waitUntil(runOutreach(env).then(r => console.log("outreach", JSON.stringify(r))).catch(e => console.error("outreach job", e))); return; }
     ctx.waitUntil(runAlerts(env).then(r => console.log("alerts", JSON.stringify(r))).catch(e => console.error("alerts job", e)));
