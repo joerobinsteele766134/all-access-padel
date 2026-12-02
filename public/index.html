@@ -271,7 +271,7 @@ footer p{max-width:75ch;margin:0 0 8px}
       <h1 class="disp"><span>Find a padel court</span><span class="y">near you</span></h1>
       <p class="lede">All Access Padel lists every padel court in Britain, nearest first. See what it costs, find deals, and check when you can play.</p>
       <form class="hsearch" id="hForm" role="search"><label for="hInput" class="vh">Postcode or town</label><input id="hInput" placeholder="Enter your postcode or town" autocomplete="postal-code" enterkeyhint="search"><button type="submit">Find courts</button></form>
-      <p class="hmeta"><span id="hErr" role="status"></span><span id="hNow">Showing courts near <b id="locName">Witney</b>.</span> <button type="button" class="linkbtn" id="hGeo">Use my location</button></p>
+      <p class="hmeta"><span id="hErr" role="status"></span><span id="hNow">Showing courts near <b id="locName">Wantage</b>.</span> <button type="button" class="linkbtn" id="hGeo">Use my location</button></p>
       <div class="cta"><a class="btn o" href="/padel-prices">Compare prices</a><a class="btn o" href="/kit">Shop padel kit</a><a class="btn o" href="/guides/padel-rules">New to padel?</a></div>
     </div>
     <svg class="mark" viewBox="0 0 300 300" aria-hidden="true"><g class="spin"><use href="#logo"/></g></svg>
@@ -468,7 +468,7 @@ footer p{max-width:75ch;margin:0 0 8px}
     <h2 class="disp" id="ah">Browse padel courts by town</h2>
     <p class="sub">Every area of England, Scotland and Wales with a padel court, each with its own page of venues, court types, prices and booking links.</p>
     <p><a class="btn n" href="/padel">Find your town</a> <a class="btn n" href="/padel-courts">See all areas</a></p>
-    <p class="sub" style="margin-top:14px">Popular: <a href="/padel/london">London</a> · <a href="/padel/oxford">Oxford</a> · <a href="/padel/witney">Witney</a> · <a href="/padel/birmingham">Birmingham</a> · <a href="/padel/manchester">Manchester</a> · <a href="/padel/leeds">Leeds</a> · <a href="/padel/bristol">Bristol</a> · <a href="/padel/edinburgh">Edinburgh</a> · <a href="/padel/cardiff">Cardiff</a> <a href="/padel/glasgow">Glasgow</a> · <a href="/padel/brighton">Brighton</a> · <a href="/padel/cheltenham">Cheltenham</a></p>
+    <p class="sub" style="margin-top:14px">Popular: <a href="/padel/london">London</a> · <a href="/padel/oxford">Oxford</a> · <a href="/padel/wantage">Wantage</a> · <a href="/padel/birmingham">Birmingham</a> · <a href="/padel/manchester">Manchester</a> · <a href="/padel/leeds">Leeds</a> · <a href="/padel/bristol">Bristol</a> · <a href="/padel/edinburgh">Edinburgh</a> · <a href="/padel/cardiff">Cardiff</a> <a href="/padel/glasgow">Glasgow</a> · <a href="/padel/brighton">Brighton</a> · <a href="/padel/cheltenham">Cheltenham</a></p>
   </div>
 </section>
 
@@ -502,7 +502,7 @@ let V=[];
 /* approximate postcode-district and town centres */
 const PC={OX1:[51.750,-1.257],OX2:[51.765,-1.290],OX3:[51.760,-1.210],OX4:[51.735,-1.215],OX5:[51.835,-1.300],OX7:[51.930,-1.545],OX9:[51.745,-0.975],OX10:[51.600,-1.125],OX11:[51.605,-1.245],OX12:[51.590,-1.425],OX13:[51.685,-1.365],OX14:[51.670,-1.282],OX15:[52.030,-1.440],OX16:[52.062,-1.338],OX17:[52.080,-1.270],OX18:[51.762,-1.590],OX20:[51.848,-1.355],OX25:[51.890,-1.240],OX26:[51.898,-1.152],OX27:[51.930,-1.150],OX28:[51.785,-1.488],OX29:[51.790,-1.430],OX33:[51.755,-1.122],OX39:[51.700,-0.905],OX44:[51.700,-1.120],OX49:[51.650,-1.000],SN7:[51.657,-1.585],SN6:[51.630,-1.720],GL7:[51.712,-1.840],GL54:[51.890,-1.850],GL56:[51.990,-1.700],RG9:[51.537,-0.903],HP18:[51.820,-0.960]};
 const TOWN={witney:[51.785,-1.488],oxford:[51.752,-1.258],carterton:[51.759,-1.594],burford:[51.808,-1.636],eynsham:[51.780,-1.375],woodstock:[51.848,-1.355],"chipping norton":[51.941,-1.546],charlbury:[51.872,-1.482],abingdon:[51.671,-1.282],bicester:[51.899,-1.153],kidlington:[51.823,-1.290],didcot:[51.606,-1.241],wantage:[51.588,-1.426],faringdon:[51.657,-1.585],banbury:[52.062,-1.338],thame:[51.745,-0.975],"bampton":[51.726,-1.546],"long hanborough":[51.825,-1.392],"standlake":[51.727,-1.428],"ducklington":[51.766,-1.484]};
-const DEF={name:"Witney",lat:51.785,lng:-1.488};
+const DEF={name:"Wantage",lat:51.588,lng:-1.426};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=id=>document.getElementById(id);
 const gbp=n=>"£"+(Math.round(n*100)/100).toFixed(2);
