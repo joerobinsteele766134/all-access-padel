@@ -10,11 +10,12 @@ try{const r=await fetch("${url}",{method:"POST",headers:{"content-type":"applica
 catch(err){s.textContent=err.message}})}
 </script>`;
 
+const round = n => `${Math.floor(n / 50) * 50}+`; // "700+" reads better than an exact count that goes stale
 export function aboutPage({ origin, page, total }) {
   const body = `${formCss}<h1>About All Access Padel</h1>
-<p class="lead">All Access Padel is a free, independent guide to every padel court in Britain: where they are, what they cost, and how to book.</p>
+<p class="lead">All Access Padel is a free, independent guide to ${round(total)} padel courts across the UK. Search by postcode, compare court prices, find indoor courts and deals, then book direct with the club.</p>
 <h2>Who runs it</h2>
-<p>I'm Joe Steele, and I live in Witney, Oxfordshire. I started All Access Padel because finding a court nearby, and working out what it would cost, meant checking a dozen club websites and booking apps. Now it's all in one place, with ${total} venues and counting.</p>
+<p>I'm Joe Steele, and I live in Witney, Oxfordshire. I started All Access Padel because finding a court nearby, and working out what it would cost, meant checking a dozen club websites and booking apps. Now it's all in one place, and the list grows every week.</p>
 <h2>Where the information comes from</h2>
 <div class="cards3">
 <div class="card3"><h3>The LTA court finder</h3><p>Our venue list started from the LTA's padel court finder, the official list for Britain.</p></div>
@@ -42,7 +43,7 @@ export function aboutPage({ origin, page, total }) {
   <p class="muted">We'll only use your details to reply. See our <a href="/privacy">privacy notice</a>.</p>
 </form>
 ${postScript("ctForm", "cts", "/api/contact", 'name:$("ctn").value,email:$("cte").value,topic:$("ctt").value,message:$("ctm").value,website:$("ctw").value', "Thanks, your message has been sent. We'll get back to you soon.")}`;
-  return page({ origin, path: "/about", title: "About All Access Padel: who we are and how it works", description: `All Access Padel is a free, independent guide to ${total} padel courts across Britain, run by Joe Steele in Witney, Oxfordshire. How it works, where the data comes from, and how to get in touch.`, body,
+  return page({ origin, path: "/about", title: "About All Access Padel | Every UK padel court, free to search", description: `Find and compare ${round(total)} padel courts across the UK: prices, indoor and outdoor courts, deals and booking links in one free, independent guide. Run by Joe Steele in Oxfordshire.`, body,
     jsonld: [{ "@context": "https://schema.org", "@type": "AboutPage", name: "About All Access Padel", url: `${origin}/about`,
       mainEntity: { "@type": "Organization", name: "All Access Padel", url: origin, founder: { "@type": "Person", name: "Joe Steele", homeLocation: { "@type": "Place", name: "Witney, Oxfordshire" } } } }] });
 }
