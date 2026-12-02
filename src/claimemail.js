@@ -17,7 +17,7 @@ export function claimLinkEmail({ name, venue, venueId, link }) {
 <p>The button works once and lasts 24 hours, and keeps you signed in on that device for 30 days. To sign in again any time, go to <a href="${SITE}/club.html" style="color:#2457d6">allaccesspadel.co.uk/club.html</a> and enter this email address. We'll email you a fresh sign-in link.</p>
 <p>One more free thing: add our badge to your website at <a href="${SITE}/for-clubs" style="color:#2457d6">allaccesspadel.co.uk/for-clubs</a>. It shows players your reviews and helps your page show up in Google.</p>
 <p>Any questions, just reply to this email.</p>
-<p>Thanks,<br>Joe Steele<br>All Access Padel, Witney, Oxfordshire<br><a href="${SITE}" style="color:#2457d6">allaccesspadel.co.uk</a></p>
+<p>Thanks,<br>Joe Steele<br>All Access Padel, Wantage, Oxfordshire<br><a href="${SITE}" style="color:#2457d6">allaccesspadel.co.uk</a></p>
 <p style="font-size:12px;color:#4d5673;margin-top:24px">If the button doesn't work, copy this into your browser: ${esc(link)}</p>
 </body></html>`;
   const text = `Hi ${first(name)},
@@ -36,7 +36,7 @@ Any questions, just reply to this email.
 
 Thanks,
 Joe Steele
-All Access Padel, Witney, Oxfordshire
+All Access Padel, Wantage, Oxfordshire
 ${SITE}`;
   return { subject, html, text };
 }
