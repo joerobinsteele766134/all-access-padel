@@ -19,8 +19,8 @@ export async function onRequestGet({ request, env }) {
   const [submissions, reviews, claims, edits, featured, news, messages, alertCount, outreachStats] = await Promise.all([
     q("SELECT id, type, venue, details, contact, created, COALESCE(status,'pending') AS status FROM submissions ORDER BY (COALESCE(status,'pending')='pending') DESC, created DESC LIMIT 200"),
     q("SELECT r.id, r.venue_id, v.name AS venue, r.rating, r.title, r.body, r.name, r.status, r.created FROM reviews r LEFT JOIN venues v ON v.id = r.venue_id ORDER BY (r.status='pending') DESC, r.created DESC LIMIT 200"),
-    q("SELECT c.id, c.venue_id, v.name AS venue, v.url AS venue_url, c.name, c.role, c.email, c.phone, c.message, c.status, c.token, c.created, c.link_sent, c.link_error FROM claims c LEFT JOIN venues v ON v.id = c.venue_id ORDER BY (c.status='pending') DESC, c.created DESC LIMIT 200"),
-    q("SELECT e.id, e.venue_id, v.name AS venue, e.data, e.status, e.created FROM venue_edits e LEFT JOIN venues v ON v.id = e.venue_id ORDER BY (e.status='pending') DESC, e.created DESC LIMIT 200"),
+    q("SELECT c.id, c.venue_id, v.name AS venue, v.url AS venue_url, c.name, c.role, c.email, c.phone, c.message, c.status, c.created, c.link_sent, c.link_error FROM claims c LEFT JOIN venues v ON v.id = c.venue_id ORDER BY (c.status='pending') DESC, c.created DESC LIMIT 200"),
+    q("SELECT e.id, e.venue_id, v.name AS venue, e.data, e.prev, e.status, e.created FROM venue_edits e LEFT JOIN venues v ON v.id = e.venue_id ORDER BY (e.status='pending') DESC, e.created DESC LIMIT 200"),
     q("SELECT id, name, featured_until FROM venues WHERE featured_until > strftime('%s','now')*1000 ORDER BY featured_until"),
     q("SELECT id, title, source, url, published, kind, venue_id FROM news ORDER BY published DESC LIMIT 100").catch(() => []),
     q("SELECT id, name, email, topic, message, created FROM messages ORDER BY created DESC LIMIT 100").catch(() => []),
@@ -54,14 +54,14 @@ export async function onRequestPatch({ request, env }) {
         env.DB.prepare("UPDATE venues SET claimed = 1 WHERE id = ?").bind(c.venue_id),
       ]);
       const mail = await sendClaimLink(env, id); // emails the club its private link
-      return json({ ok: true, link: `https://allaccesspadel.co.uk/club.html#${token}`, emailed: !!mail.sent, emailError: mail.error || null });
+      return json({ ok: true, emailed: !!mail.sent, emailError: mail.error || null });
     }
     await env.DB.prepare("UPDATE claims SET status = ?, token = NULL WHERE id = ?").bind(status, id).run();
     return json({ ok: true });
   }
   if (kind === "edit") {
     if (!ok) return json({ error: "Bad status." }, 400);
-    const e = await env.DB.prepare("SELECT venue_id, data, status FROM venue_edits WHERE id = ?").bind(id).first();
+    const e = await env.DB.prepare("SELECT venue_id, data, prev, status FROM venue_edits WHERE id = ?").bind(id).first();
     if (!e) return json({ error: "Not found." }, 404);
     if (status === "approved" && e.status !== "approved") {
       const data = JSON.parse(e.data || "{}");
@@ -69,6 +69,15 @@ export async function onRequestPatch({ request, env }) {
       const stmts = [env.DB.prepare("UPDATE venue_edits SET status = 'approved' WHERE id = ?").bind(id)];
       if (keys.length) stmts.push(env.DB.prepare(`UPDATE venues SET ${keys.map(k => `${k} = ?`).join(", ")}, updated = ? WHERE id = ?`)
         .bind(...keys.map(k => data[k] || null), Date.now(), e.venue_id));
+      await env.DB.batch(stmts);
+      return json({ ok: true });
+    }
+    if (status === "rejected" && e.status === "approved" && e.prev) { // Undo a live edit: put the old values back
+      const prev = JSON.parse(e.prev || "{}");
+      const keys = Object.keys(prev).filter(k => EDITABLE.includes(k));
+      const stmts = [env.DB.prepare("UPDATE venue_edits SET status = 'rejected' WHERE id = ?").bind(id)];
+      if (keys.length) stmts.push(env.DB.prepare(`UPDATE venues SET ${keys.map(k => `${k} = ?`).join(", ")}, updated = ? WHERE id = ?`)
+        .bind(...keys.map(k => prev[k] || null), Date.now(), e.venue_id));
       await env.DB.batch(stmts);
       return json({ ok: true });
     }

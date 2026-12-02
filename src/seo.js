@@ -19,7 +19,7 @@ const year = () => new Date().getFullYear();
 
 async function allVenues(env) {
   const { results } = await env.DB.prepare(
-    "SELECT id, name, postcode, lat, lng, district, country, courts, lta, url, email, tel, about, deal, price, price_note, book_url, updated, hours, facilities, claimed, CASE WHEN featured_until > strftime('%s','now')*1000 THEN 1 ELSE 0 END AS featured FROM venues ORDER BY name"
+    "SELECT id, name, postcode, lat, lng, district, country, courts, lta, url, email, tel, about, deal, price, price_note, book_url, updated, hours, facilities, claimed, instagram, facebook, tiktok, x, CASE WHEN featured_until > strftime('%s','now')*1000 THEN 1 ELSE 0 END AS featured FROM venues ORDER BY name"
   ).all();
   return results;
 }
@@ -72,7 +72,7 @@ ${jsonld.map(j => `<script type="application/ld+json">${JSON.stringify(j).replac
 </head><body>
 <header><a class="logo" href="/">ALL ACCESS <i>PADEL</i></a><nav aria-label="Main"><a href="/#courts">Find courts</a><a href="/padel">Towns</a><a href="/padel-prices">Prices</a><a href="/guides">Guides</a><a href="/news">News</a><a href="/contact">Contact</a><a class="k" href="/kit">Kit shop</a></nav></header>
 <main>${body}</main>
-<footer><p><a href="/">Find padel courts near you</a> · <a href="/padel">Padel by town</a> · <a href="/padel-prices">Padel prices</a> · <a href="/for-clubs">For clubs</a> · <a href="/about">About</a> · <a href="/contact">Contact us</a> · <a href="/privacy">Privacy</a> · <a href="/padel-courts">Padel courts by area</a> · <a href="/guides">Guides</a> · <a href="/kit">Kit shop</a> · <a href="/news">News</a></p>
+<footer><p><a href="/">Find padel courts near you</a> · <a href="/padel">Padel by town</a> · <a href="/padel-prices">Padel prices</a> · <a href="/for-clubs">For clubs</a> · <a href="/club.html">Club sign in</a> · <a href="/about">About</a> · <a href="/contact">Contact us</a> · <a href="/privacy">Privacy</a> · <a href="/padel-courts">Padel courts by area</a> · <a href="/guides">Guides</a> · <a href="/kit">Kit shop</a> · <a href="/news">News</a></p>
 <p>Venue list built from the LTA's padel court finder plus our own research. Prices change often, so check with the venue before you go. All Access Padel is independent and not connected to the venues listed.</p></footer>
 </body></html>`;
 
@@ -100,12 +100,13 @@ function venuePage(origin, v, all, reviews = []) {
   const avg = reviews.length ? Math.round(reviews.reduce((a, r) => a + r.rating, 0) / reviews.length * 10) / 10 : 0;
   const near = all.filter(x => x.id !== v.id).map(x => ({ ...x, d: miles(v.lat, v.lng, x.lat, x.lng) })).sort((a, b) => a.d - b.d).slice(0, 8);
   const site = httpsUrl(v.url), book = httpsUrl(v.book_url);
+  const socials = [["Instagram", v.instagram], ["Facebook", v.facebook], ["TikTok", v.tiktok], ["X", v.x]].map(([n, u]) => [n, /^https:\/\/[^\s"<>]+$/.test(u || "") ? u : ""]).filter(x => x[1]);
   const area = v.district ? { name: v.district, slug: slug(v.district) } : null;
   const title = `${v.name} padel courts${v.district ? `, ${v.district}` : ""} | All Access Padel`;
   const description = `${describeVenue(v)}${v.price ? ` Prices from ${v.price}.` : ""}${book ? ` Check availability and book on ${appOf(book)}.` : ""} Plus ${near.length} more padel courts nearby.`.slice(0, 300);
   const ld = {
     "@context": "https://schema.org", "@type": "SportsActivityLocation", name: v.name, sport: "Padel",
-    url: `${origin}/venues/${v.id}`, ...(site ? { sameAs: [site] } : {}),
+    url: `${origin}/venues/${v.id}`, ...((site || socials.length) ? { sameAs: [site, ...socials.map(x => x[1])].filter(Boolean) } : {}),
     address: { "@type": "PostalAddress", ...(v.postcode ? { postalCode: v.postcode } : {}), ...(v.district ? { addressLocality: v.district } : {}), addressRegion: v.country || undefined, addressCountry: "GB" },
     geo: { "@type": "GeoCoordinates", latitude: v.lat, longitude: v.lng },
     ...(v.tel ? { telephone: v.tel } : {}),
@@ -142,6 +143,7 @@ ${v.about ? `<p>${esc(v.about)}</p>` : ""}
 ${facList(v.facilities).length ? `<div class="tags">${facList(v.facilities).map(f => `<span class="tag">${FAC[f]}</span>`).join("")}</div>` : ""}
 ${v.deal ? `<p class="deal"><b>Deal:</b> ${esc(v.deal)}</p>` : ""}
 ${v.email || v.tel ? `<p class="muted">Contact: ${esc([v.tel, v.email].filter(Boolean).join(" · "))}</p>` : ""}
+${socials.length ? `<p class="socials">Follow ${esc(v.name)}: ${socials.map(([n, u]) => `<a href="${esc(u)}" rel="nofollow noopener" target="_blank">${n}</a>`).join(" · ")}</p>` : ""}
 <h2 id="reviews">Reviews${reviews.length ? ` (${reviews.length})` : ""}</h2>
 ${reviews.length ? reviews.map(r => `<div class="rev"><p><span class="stars">${stars(r.rating)}</span> <b>${esc(r.title || "")}</b></p><p>${esc(r.body)}</p><p class="muted">${esc(r.name)} · ${new Date(r.created).toLocaleDateString("en-GB", { month: "long", year: "numeric" })}</p></div>`).join("") : `<p>No reviews yet. Played here? Be the first.</p>`}
 <h2>Review ${esc(v.name)}</h2>

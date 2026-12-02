@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en-GB">
 <head>
-<meta charset="utf-8"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"><meta name="theme-color" content="#0d1b3d">
+<meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"><meta name="theme-color" content="#0d1b3d">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
@@ -16,7 +16,7 @@ h1{font:italic 900 40px/1 "Barlow Condensed",sans-serif;margin:0 0 8px}
 form{background:var(--card);border:2px solid var(--line);border-radius:4px;padding:18px;display:grid;gap:12px}
 label{font-weight:700;font-size:14px}.hint{color:var(--muted);font-size:13px;margin:2px 0 0;font-weight:400}
 input,textarea{width:100%;font:16px Barlow,sans-serif;min-height:44px;padding:8px 10px;border:2px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink)}textarea{min-height:100px}
-.fac{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px}.fac label{font-weight:500;display:flex;gap:8px;align-items:center}.fac input{width:auto;min-height:0}
+.fac{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px}.fac label{font-weight:500;display:flex;gap:8px;align-items:center}.fac input{width:auto;min-height:0}.socials{display:grid;grid-template-columns:120px 1fr;gap:6px 10px;align-items:center}.socials label{font-weight:500;margin:0}
 button{font:700 16px Barlow,sans-serif;min-height:46px;border:0;border-radius:6px;background:#e4ff3a;color:#0d1b3d;cursor:pointer;border:2px solid #0d1b3d}
 .msg{font-weight:700;min-height:1.4em}.note{background:#fff3c4;color:#5a4300;padding:10px 12px;border-radius:4px}
 </style>
@@ -26,10 +26,17 @@ button{font:700 16px Barlow,sans-serif;min-height:46px;border:0;border-radius:6p
 <main>
   <h1 id="title">Manage your listing</h1>
   <p class="msg" id="msg">Loading…</p>
+  <form id="lf" hidden>
+    <p>Verified clubs can update their listing here. Enter the email address you registered with and we'll email you a one-time sign-in link.</p>
+    <div><label for="lemail">Email address</label><input id="lemail" type="email" autocomplete="email" required maxlength="200"></div>
+    <button type="submit">Email me a sign-in link</button>
+    <p class="msg" id="lsent" role="status"></p>
+    <p class="hint">Not verified yet? Find your venue on <a href="/">All Access Padel</a> and use "Claim this listing" on its page.</p>
+  </form>
   <div id="wrap" hidden>
-    <p>Hi <span id="who"></span>. Update your venue's details below. Changes are checked by All Access Padel before they go live, usually within a day.</p>
+    <p>Hi <span id="who"></span>. Update your venue's details below. Your listing is verified, so changes go live as soon as you save them.</p>
     <p class="note" id="pend" hidden></p>
-    <p><a id="view" target="_blank">See your public page</a></p>
+    <p><a id="view" target="_blank">See your public page</a> · <a href="#" id="out">Sign out</a></p>
     <form id="f">
       <div><label for="about">About your venue</label><textarea id="about" maxlength="600"></textarea><p class="hint">Two or three sentences: courts, atmosphere and what makes you different.</p></div>
       <div><label for="courts">Courts</label><input id="courts" maxlength="60" placeholder="e.g. 4 indoor, 2 outdoor covered"></div>
@@ -42,7 +49,12 @@ button{font:700 16px Barlow,sans-serif;min-height:46px;border:0;border-radius:6p
       <div><label for="book_url">Booking page</label><input id="book_url" maxlength="300" placeholder="https:// (Playtomic, MATCHi, ClubSpark…)"></div>
       <div><label for="tel">Phone</label><input id="tel" maxlength="40"></div>
       <div><label for="email">Public email</label><input id="email" maxlength="120"></div>
-      <button type="submit">Send changes for approval</button>
+      <div><label>Social media</label><p class="hint">Paste the link to your profile, or just your @handle.</p>
+        <div class="socials"><label for="instagram">Instagram</label><input id="instagram" maxlength="200" placeholder="@yourclub">
+        <label for="facebook">Facebook</label><input id="facebook" maxlength="200" placeholder="facebook.com/yourclub">
+        <label for="tiktok">TikTok</label><input id="tiktok" maxlength="200" placeholder="@yourclub">
+        <label for="x">X (Twitter)</label><input id="x" maxlength="200" placeholder="@yourclub"></div></div>
+      <button type="submit">Save changes</button>
       <p class="msg" id="sent" role="status"></p>
     </form>
   </div>
@@ -50,26 +62,41 @@ button{font:700 16px Barlow,sans-serif;min-height:46px;border:0;border-radius:6p
 <script>
 {
 const $=id=>document.getElementById(id);
-const token=location.hash.slice(1);
+const KEY="aap-club";let session="";try{session=localStorage.getItem(KEY)||""}catch(e){}
+const save=v=>{session=v;try{v?localStorage.setItem(KEY,v):localStorage.removeItem(KEY)}catch(e){}};
+const showLogin=(m)=>{$("wrap").hidden=true;$("lf").hidden=false;$("title").textContent="Manage your listing";$("msg").textContent=m||""};
 const LABELS={parking:"Parking",changing:"Changing rooms",cafe:"Café",bar:"Bar",racket_hire:"Racket hire",floodlit:"Floodlit",open_late:"Open late",accessible:"Step-free access",shop:"Shop",coaching:"Coaching",singles:"Singles court",pay_play:"Pay and play"};
-const F=["about","courts","hours","price","price_note","deal","url","book_url","tel","email"];
-(async()=>{
-  if(token.length<30){$("msg").textContent="This link isn't complete. Check you copied the whole link.";return}
-  const r=await fetch("/api/club",{headers:{"x-club-token":token}});const j=await r.json().catch(()=>({}));
-  if(!r.ok){$("msg").textContent=j.error||"Couldn't load your listing.";return}
-  const v=j.venue;$("msg").textContent="";$("wrap").hidden=false;
+const F=["about","courts","hours","price","price_note","deal","url","book_url","tel","email","instagram","facebook","tiktok","x"];
+async function start(){
+  const q=new URLSearchParams(location.search),login=q.get("login");
+  if(login){history.replaceState(null,"",location.pathname);$("msg").textContent="Signing you in…";
+    const r=await fetch("/api/club-login",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({login})});const j=await r.json().catch(()=>({}));
+    if(r.ok&&j.session)save(j.session);else return showLogin(j.error||"That sign-in link didn't work. Enter your email for a new one.")}
+  if(location.hash.length>30){history.replaceState(null,"",location.pathname);if(!session)return showLogin("We've made signing in more secure, so the old link no longer works. Enter your registered email and we'll send you a sign-in link.")}
+  if(!session)return showLogin("");
+  const r=await fetch("/api/club",{headers:{"x-club-session":session}});const j=await r.json().catch(()=>({}));
+  if(!r.ok){save("");return showLogin(r.status===401?"Your sign-in has expired. Enter your email for a new link.":(j.error||"Couldn't load your listing."))}
+  const v=j.venue;$("msg").textContent="";$("lf").hidden=true;$("wrap").hidden=false;
   $("title").textContent=v.name;$("who").textContent=j.contact;$("view").href="/venues/"+encodeURIComponent(v.id);
-  if(j.pending){$("pend").hidden=false;$("pend").textContent=`You have ${j.pending} change${j.pending>1?"s":""} waiting for approval.`}
+  if(j.pending){$("pend").hidden=false;$("pend").textContent=`You have ${j.pending} older change${j.pending>1?"s":""} waiting for approval.`}
   F.forEach(k=>$(k).value=v[k]||"");
   const on=(v.facilities||"").split(",");
   $("fac").innerHTML=j.facilities.map(f=>`<label><input type="checkbox" value="${f}"${on.includes(f)?" checked":""}> ${LABELS[f]||f}</label>`).join("");
-})();
+}
+start();
+$("lf").addEventListener("submit",async e=>{
+  e.preventDefault();$("lsent").textContent="Sending…";
+  const r=await fetch("/api/club-login",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({email:$("lemail").value.trim()})});const j=await r.json().catch(()=>({}));
+  $("lsent").textContent=j.message||j.error||"Something went wrong.";
+});
+$("out").addEventListener("click",async e=>{e.preventDefault();const s=session;save("");if(s)await fetch("/api/club-login",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({logout:s})}).catch(()=>{});showLogin("You're signed out.")});
 $("f").addEventListener("submit",async e=>{
   e.preventDefault();$("sent").textContent="Sending…";
   const body={facilities:[...document.querySelectorAll("#fac input:checked")].map(i=>i.value)};F.forEach(k=>body[k]=$(k).value.trim());
-  const r=await fetch("/api/club",{method:"POST",headers:{"content-type":"application/json","x-club-token":token},body:JSON.stringify(body)});
+  const r=await fetch("/api/club",{method:"POST",headers:{"content-type":"application/json","x-club-session":session},body:JSON.stringify(body)});
   const j=await r.json().catch(()=>({}));
-  $("sent").textContent=r.ok?"Thanks! Your changes have been sent for approval.":(j.error||"Something went wrong.");
+  if(r.status===401){save("");return showLogin("Your sign-in has expired. Enter your email for a new link.")}
+  $("sent").textContent=r.ok?"Saved. Your changes are live on your page now.":(j.error||"Something went wrong.");
 });
 }
 </script>
