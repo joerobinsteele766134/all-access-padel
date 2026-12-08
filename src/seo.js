@@ -1,5 +1,6 @@
 // Server-rendered pages for search engines and AI crawlers:
 // /venues/:id, /padel-courts, /padel-courts/:area, /sitemap.xml, /llms.txt
+import { buildCourtsPage, BUILD_PATH } from "./buildcourts.js";
 import { priceIndexPage, priceIndexCsv, INDEX_PATH } from "./priceindex.js";
 import { GUIDES } from "./guides.js";
 import { KIT, kitBody } from "./kit.js";
@@ -73,7 +74,7 @@ ${jsonld.map(j => `<script type="application/ld+json">${JSON.stringify(j).replac
 </head><body>
 <header><a class="logo" href="/">ALL ACCESS <i>PADEL</i></a><nav aria-label="Main"><a href="/#courts">Find courts</a><a href="/padel">Towns</a><a href="/padel-prices">Prices</a><a href="/guides">Guides</a><a href="/news">News</a><a href="/contact">Contact</a><a class="k" href="/kit">Kit shop</a></nav></header>
 <main>${body}</main>
-<footer><p><a href="/">Find padel courts near you</a> · <a href="/padel">Padel by town</a> · <a href="/padel-prices">Padel prices</a> · <a href="/for-clubs">For clubs</a> · <a href="/club.html">Club sign in</a> · <a href="/about">About</a> · <a href="/contact">Contact us</a> · <a href="/privacy">Privacy</a> · <a href="/padel-courts">Padel courts by area</a> · <a href="/guides">Guides</a> · <a href="/kit">Kit shop</a> · <a href="/news">News</a></p>
+<footer><p><a href="/">Find padel courts near you</a> · <a href="/padel">Padel by town</a> · <a href="/padel-prices">Padel prices</a> · <a href="/for-clubs">For clubs</a> · <a href="/build-padel-courts">Build padel courts</a> · <a href="/club.html">Club sign in</a> · <a href="/about">About</a> · <a href="/contact">Contact us</a> · <a href="/privacy">Privacy</a> · <a href="/padel-courts">Padel courts by area</a> · <a href="/guides">Guides</a> · <a href="/kit">Kit shop</a> · <a href="/news">News</a></p>
 <p>Venue list built from the LTA's padel court finder plus our own research. Prices change often, so check with the venue before you go. All Access Padel is independent and not connected to the venues listed.</p></footer>
 </body></html>`;
 
@@ -248,7 +249,7 @@ export async function seoRoute(request, env) {
   if (p === "/rules" || p === "/padel-rules") return Response.redirect(`${origin}/guides/padel-rules`, 301);
   if (p === "/shop") return Response.redirect(`${origin}/kit`, 301);
   if (p === "/badge.svg") return new Response(badgeSvg(url.searchParams.get("style") === "dark" ? "dark" : "light"), { headers: { "content-type": "image/svg+xml", "cache-control": "public, max-age=86400", "access-control-allow-origin": "*" } });
-  if (!(p === "/about" || p === "/contact" || p === "/privacy" || p === "/add" || p === "/for-clubs" || p === "/padel-prices" || p.startsWith("/padel-prices/") || p === "/padel-price-index" || p === "/padel-price-index.csv" || p === "/padel" || p.startsWith("/padel/") || p === "/padel-courts" || p.startsWith("/padel-courts/") || p.startsWith("/venues/") || p === "/guides" || p.startsWith("/guides/") || p === "/kit" || p === "/news" || p === "/news.xml" || p === "/sitemap.xml" || p === "/llms.txt" || p === "/robots.txt")) return null;
+  if (!(p === "/about" || p === "/contact" || p === "/privacy" || p === "/add" || p === "/for-clubs" || p === "/build-padel-courts" || p === "/padel-prices" || p.startsWith("/padel-prices/") || p === "/padel-price-index" || p === "/padel-price-index.csv" || p === "/padel" || p.startsWith("/padel/") || p === "/padel-courts" || p.startsWith("/padel-courts/") || p.startsWith("/venues/") || p === "/guides" || p.startsWith("/guides/") || p === "/kit" || p === "/news" || p === "/news.xml" || p === "/sitemap.xml" || p === "/llms.txt" || p === "/robots.txt")) return null;
   if (p === "/robots.txt") return new Response(`# All Access Padel welcomes search engines and AI assistants.
 User-agent: *
 Allow: /
@@ -282,7 +283,7 @@ Sitemap: ${origin}/sitemap.xml
   const towns = await loadTowns(env);
 
   if (p === "/sitemap.xml") {
-    const urls = [`${origin}/`, `${origin}/padel-courts`, `${origin}/guides`, `${origin}/kit`, `${origin}/news`, `${origin}/padel`, `${origin}/padel-prices`, `${origin}${INDEX_PATH}`, `${origin}/for-clubs`, `${origin}/about`, `${origin}/add`, ...cityPages(all, towns).map(g => `${origin}/padel-prices/${g.hub.slug}`), ...GUIDES.map(g => `${origin}/guides/${g.slug}`), ...townsWithCourts(towns, all).map(t => `${origin}/padel/${t.slug}`), ...areas.map(a => `${origin}/padel-courts/${a.slug}`), ...all.map(v => `${origin}/venues/${v.id}`)];
+    const urls = [`${origin}/`, `${origin}/padel-courts`, `${origin}/guides`, `${origin}/kit`, `${origin}/news`, `${origin}/padel`, `${origin}/padel-prices`, `${origin}${INDEX_PATH}`, `${origin}${BUILD_PATH}`, `${origin}/for-clubs`, `${origin}/about`, `${origin}/add`, ...cityPages(all, towns).map(g => `${origin}/padel-prices/${g.hub.slug}`), ...GUIDES.map(g => `${origin}/guides/${g.slug}`), ...townsWithCourts(towns, all).map(t => `${origin}/padel/${t.slug}`), ...areas.map(a => `${origin}/padel-courts/${a.slug}`), ...all.map(v => `${origin}/venues/${v.id}`)];
     const body = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `<url><loc>${esc(u)}</loc></url>`).join("\n")}\n</urlset>`;
     return new Response(body, { headers: { "content-type": "application/xml", "cache-control": "public, max-age=3600" } });
   }
@@ -296,6 +297,7 @@ The venue list is built from the LTA's padel court finder plus our own research.
 ## Key pages
 - [Find padel courts near a postcode](${origin}/): interactive search, map and filters
 - [Padel courts by town](${origin}/padel): a page for every UK town and city, listing the nearest padel courts with indoor options, prices and booking links
+- [Build padel courts](${origin}${BUILD_PATH}): costs, planning and free quotes from padel court installers
 - [UK Padel Price Index](${origin}${INDEX_PATH}): typical off-peak and peak padel court prices across the UK, city by city, with downloadable data
 - [Padel prices compared](${origin}/padel-prices): published court hire prices at UK padel clubs, cheapest first, with city comparisons
 - [Padel courts by area](${origin}/padel-courts): every area with a padel venue, grouped by country
@@ -320,6 +322,7 @@ ${areas.map(a => `- [Padel courts in ${a.name}](${origin}/padel-courts/${a.slug}
   if (p === "/about") return html(aboutPage({ origin, page, total: all.length }));
   if (p === "/privacy") return html(privacyPage({ origin, page }));
   if (p === "/add") return html(addPage({ origin, page }));
+  if (p === BUILD_PATH) return html(buildCourtsPage({ origin, page, esc, total: Math.floor(all.length / 50) * 50 }));
   if (p === "/for-clubs") return html(forClubsPage({ origin, page, total: all.length }));
   if (p === "/padel-prices") return html(pricesIndex({ origin, venues: all, towns, esc, page, year }));
   if (p.startsWith("/padel-prices/")) {

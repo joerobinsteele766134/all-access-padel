@@ -80,3 +80,6 @@ CREATE TABLE IF NOT EXISTS alerts (id TEXT PRIMARY KEY, email TEXT NOT NULL, pla
 CREATE TABLE IF NOT EXISTS club_logins (token TEXT PRIMARY KEY, claim_id TEXT NOT NULL, expires INTEGER NOT NULL, used INTEGER DEFAULT 0, created INTEGER);
 CREATE TABLE IF NOT EXISTS club_sessions (token TEXT PRIMARY KEY, claim_id TEXT NOT NULL, expires INTEGER NOT NULL, created INTEGER);
 CREATE INDEX IF NOT EXISTS club_logins_claim ON club_logins(claim_id, created);
+
+-- Court-building enquiries from /build-padel-courts
+CREATE TABLE IF NOT EXISTS leads (id TEXT PRIMARY KEY, name TEXT, org TEXT, email TEXT, phone TEXT, site TEXT, postcode TEXT, courts TEXT, kind TEXT, timing TEXT, planning TEXT, message TEXT, consent INTEGER, status TEXT DEFAULT 'new', notes TEXT, ip TEXT, created INTEGER);

@@ -51,7 +51,7 @@ ${postScript("ctForm", "cts", "/api/contact", 'name:$("ctn").value,email:$("cte"
 export function privacyPage({ origin, page }) {
   const body = `<h1>Privacy notice</h1>
 <p class="lead">We collect as little as we can. This page explains what we keep, why, and how to ask us to delete it.</p>
-<p class="muted">Last updated 25 November 2026. All Access Padel is run by Joe Steele. To contact us about your data, use the <a href="/about#contact">contact form</a>.</p>
+<p class="muted">Last updated 8 December 2026. All Access Padel is run by Joe Steele. To contact us about your data, use the <a href="/about#contact">contact form</a>.</p>
 <h2>Your location</h2>
 <p>When you enter a postcode or town, it's looked up with <a href="https://postcodes.io" rel="noopener">postcodes.io</a>, a free UK postcode service, to find its rough location. If you tap "Use my location", your browser shares your position with the page. Either way, your location stays in your own browser and isn't sent to us.</p>
 <h2>Things saved in your browser</h2>
@@ -62,6 +62,7 @@ export function privacyPage({ origin, page }) {
 <li><b>Reviews:</b> your rating, review and first name. Only your first name is shown.</li>
 <li><b>Club claims:</b> your name, role, work email and phone, so we can check you're from the club.</li>
 <li><b>Contact form:</b> your name, email and message, so we can reply.</li>
+<li><b>Court-building enquiries:</b> your name, contact details, site postcode and project details. If you tick the box to agree, we share them with up to three padel court installers so they can contact you about a quote, and with no one else.</li>
 <li><b>New court alerts:</b> your email and the rough area you chose, with a record of when you agreed. We'll only email you about new courts and local padel news, and every email will have an unsubscribe link.</li>
 </ul>
 <p>To stop abuse, we also keep a scrambled (one-way hashed) version of your internet address with each form you send. It can't be turned back into the address.</p>

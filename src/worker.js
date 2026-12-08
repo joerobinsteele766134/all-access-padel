@@ -8,6 +8,7 @@ import * as claims from "./api/claims.js";
 import * as club from "./api/club.js";
 import * as clublogin from "./clubauth.js";
 import * as ebaydeletion from "./api/ebaydeletion.js";
+import * as leads from "./api/leads.js";
 import * as news from "./api/news.js";
 import * as towns from "./api/towns.js";
 import * as contact from "./api/contact.js";
@@ -18,7 +19,7 @@ import { json } from "../lib/shared.js";
 import { seoRoute } from "./seo.js";
 import { runAlerts } from "./alertsjob.js";
 
-const routes = { "/api/submissions": submissions, "/api/admin": admin, "/api/venues": venues, "/api/import": importer, "/api/reviews": reviews, "/api/claims": claims, "/api/club": club, "/api/club-login": clublogin, "/api/news": news, "/api/towns": towns, "/api/contact": contact, "/api/alerts": alerts, "/api/outreach": outreach, "/api/ebay-deletion": ebaydeletion };
+const routes = { "/api/submissions": submissions, "/api/admin": admin, "/api/venues": venues, "/api/import": importer, "/api/reviews": reviews, "/api/claims": claims, "/api/club": club, "/api/club-login": clublogin, "/api/news": news, "/api/towns": towns, "/api/contact": contact, "/api/alerts": alerts, "/api/outreach": outreach, "/api/ebay-deletion": ebaydeletion, "/api/leads": leads };
 
 export default {
   async fetch(request, env, ctx) {
