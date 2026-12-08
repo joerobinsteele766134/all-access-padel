@@ -5,6 +5,8 @@ export const BUILD_PATH = "/build-padel-courts";
 
 const SOURCES = [
   ["LTA Padel: padel construction and installation", "https://ltapadel.org.uk/roles-venues/venues/padel-construction"],
+  ["LTA: padel court construction guidance note", "https://www.lta.org.uk/4a230f/siteassets/padel/lta-padel-court-construction-guidance-note-2025.pdf"],
+  ["SAPCA: find a member", "https://sapca.org.uk/"],
   ["Barbour ABI: padel court construction", "https://barbour-abi.com/padel-court-construction-why-its-booming-what-it-costs-whats-next/"],
   ["Padel Market: what it costs to build a padel court", "https://padelmarket.com/en-gb/blogs/blog/padel-court-cost-uk"],
 ];
@@ -12,6 +14,7 @@ const SOURCES = [
 const FAQ = [
   ["How much does it cost to build a padel court?", "Most single outdoor courts cost roughly £45,000 to £80,000 including groundworks, glass, lighting and installation. Covered and indoor courts cost more, because of the roof or building around them. A multi-court project with a canopy, lighting and drainage can run well into six figures."],
   ["Do I need planning permission?", "Usually, yes. Most courts need planning permission because of the glass walls, fencing and floodlights. Noise and light are the usual objections, so councils often ask for a noise assessment and limits on hours. Talk to your council's planning team early."],
+  ["How do I choose an installer?", "The LTA recommends getting three quotes from members of SAPCA (the Sports and Play Construction Association), with one main contractor responsible for the whole build. Ask each for courts they've built nearby, what their warranty covers (the LTA suggests 10 years), and who handles groundworks, drainage and planning drawings."],
   ["How long does it take?", "Once you have planning permission, installing a court typically takes a few weeks, depending on the groundworks. Planning itself often takes two to four months, so allow six months or more from first enquiry to first game."],
   ["How much space do I need?", "A doubles court is 20m by 10m. Allow roughly 21m by 11m for each court plus walkways and access, and more height if it will be covered."],
   ["Can a court pay for itself?", "Many venues charge £20 to £50 an hour per court, depending on the area and time of day (see our UK Padel Price Index). How quickly a court pays back depends on how full you can keep it, especially at off-peak times."],
@@ -33,7 +36,7 @@ export function buildCourtsPage({ origin, page, esc, total }) {
 <h2>How it works</h2>
 <ol class="steps">
 <li><b>Tell us about your project</b> using the form below. It takes two minutes.</li>
-<li><b>We check it and match you</b> with up to three installers who build the kind of court you need in your area.</li>
+<li><b>We check it and match you</b> with up to three installers who build the kind of court you need in your area. We look for members of SAPCA, the sports construction trade body, as the LTA recommends.</li>
 <li><b>They contact you</b> to arrange a site visit and quote. You choose whether to go ahead.</li>
 </ol>
 <p class="muted">We only share your details with installers if you tick the box to say we can. We never sell them to anyone else.</p>
