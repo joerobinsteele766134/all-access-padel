@@ -42,9 +42,10 @@ export function forClubsPage({ origin, page, total }) {
 </div>
 </div>
 <h2>Get featured</h2>
-<p>Featured clubs appear first for players searching nearby and at the top of their area and town pages. To ask about a featured spot, claim your listing and tick <b>"I'm interested in a featured listing"</b>, and we'll be in touch.</p>
+<p><b>£19 a month, cancel any time.</b> Featured clubs get a "Featured" label, the top spot on their town and area pages, and a place in the top two for players searching nearby. Your details and reviews are shown exactly as for every other club.</p>
+<p>To get Featured, <a href="/club.html">sign in to your club page</a> and press <b>Become Featured</b>. You pay securely by card through Stripe. Not verified yet? Claim your listing from your venue's page first.</p>
 <h2>Spotted something wrong?</h2>
-<p>Use the <a href="/add">add a court or deal</a> form, or claim your listing to fix it yourself. Every change is checked before it goes live.</p>
+<p>Use the <a href="/add">add a court or deal</a> form, or claim your listing to fix it yourself. Verified clubs' changes go live straight away.</p>
 <script>
 const $=id=>document.getElementById(id);let V=[],cur=null;
 const esc=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));

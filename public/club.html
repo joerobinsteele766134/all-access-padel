@@ -16,7 +16,7 @@ h1{font:italic 900 40px/1 "Barlow Condensed",sans-serif;margin:0 0 8px}
 form{background:var(--card);border:2px solid var(--line);border-radius:4px;padding:18px;display:grid;gap:12px}
 label{font-weight:700;font-size:14px}.hint{color:var(--muted);font-size:13px;margin:2px 0 0;font-weight:400}
 input,textarea{width:100%;font:16px Barlow,sans-serif;min-height:44px;padding:8px 10px;border:2px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink)}textarea{min-height:100px}
-.fac{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px}.fac label{font-weight:500;display:flex;gap:8px;align-items:center}.fac input{width:auto;min-height:0}.vis{display:flex;justify-content:space-between;align-items:center;gap:16px;border:2px solid #0d1b3d;border-radius:8px;padding:14px 16px;margin:14px 0;background:#fff}.vis p{margin:4px 0 0}.vis.off{background:#fff4e5;border-color:#c26a00}.vis button{width:auto;white-space:nowrap;flex:none;padding:10px 18px;margin:0}[hidden]{display:none!important}.socials{display:grid;grid-template-columns:120px 1fr;gap:6px 10px;align-items:center}.socials label{font-weight:500;margin:0}
+.fac{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px}.fac label{font-weight:500;display:flex;gap:8px;align-items:center}.fac input{width:auto;min-height:0}.feat{display:flex;justify-content:space-between;align-items:center;gap:16px;border:2px solid #0d1b3d;border-radius:8px;padding:14px 16px;margin:14px 0;background:#f6ffd6}.feat p{margin:4px 0 0}.feat>div:first-child{flex:1;min-width:0}.feat.on{background:#e8f6ec;border-color:#1e7a3c}.fbtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.fbtns button{width:auto;white-space:nowrap;flex:none;padding:10px 18px;margin:0}.fbtns .ghost{background:#fff;color:#0d1b3d;border:2px solid #0d1b3d}@media(max-width:600px){.feat{flex-direction:column;align-items:stretch}.fbtns{justify-content:stretch}.fbtns button{flex:1}}.vis{display:flex;justify-content:space-between;align-items:center;gap:16px;border:2px solid #0d1b3d;border-radius:8px;padding:14px 16px;margin:14px 0;background:#fff}.vis p{margin:4px 0 0}.vis.off{background:#fff4e5;border-color:#c26a00}.vis button{width:auto;white-space:nowrap;flex:none;padding:10px 18px;margin:0}[hidden]{display:none!important}.socials{display:grid;grid-template-columns:120px 1fr;gap:6px 10px;align-items:center}.socials label{font-weight:500;margin:0}
 button{font:700 16px Barlow,sans-serif;min-height:46px;border:0;border-radius:6px;background:#e4ff3a;color:#0d1b3d;cursor:pointer;border:2px solid #0d1b3d}
 .msg{font-weight:700;min-height:1.4em}.note{background:#fff3c4;color:#5a4300;padding:10px 12px;border-radius:4px}
 </style>
@@ -36,6 +36,10 @@ button{font:700 16px Barlow,sans-serif;min-height:46px;border:0;border-radius:6p
   <div id="wrap" hidden>
     <p>Hi <span id="who"></span>. Update your venue's details below. Your listing is verified, so changes go live as soon as you save them.</p>
     <p class="note" id="pend" hidden></p>
+    <div class="feat" id="feat">
+      <div><b id="featT">Get Featured for £19 a month</b><p class="hint" id="featH">A "Featured" label, the top spot on your town page, and a place in the top two for players searching nearby. Cancel any time.</p></div>
+      <div class="fbtns"><button type="button" id="featBtn">Become Featured</button><button type="button" id="featMng" class="ghost" hidden>Manage or cancel</button></div>
+    </div>
     <div class="vis" id="vis">
       <div><b>Your listing is <span id="visState">showing</span></b><p class="hint" id="visHint"></p></div>
       <button type="button" id="visBtn"></button>
@@ -83,10 +87,21 @@ async function start(){
   const v=j.venue;$("msg").textContent="";$("lf").hidden=true;$("wrap").hidden=false;
   $("title").textContent=v.name;$("who").textContent=j.contact;$("view").href="/venues/"+encodeURIComponent(v.id);
   if(j.pending){$("pend").hidden=false;$("pend").textContent=`You have ${j.pending} older change${j.pending>1?"s":""} waiting for approval.`}
-  F.forEach(k=>$(k).value=v[k]||"");setVis(!!v.hidden);
+  F.forEach(k=>$(k).value=v[k]||"");setVis(!!v.hidden);setFeat(v);
   const on=(v.facilities||"").split(",");
   $("fac").innerHTML=j.facilities.map(f=>`<label><input type="checkbox" value="${f}"${on.includes(f)?" checked":""}> ${LABELS[f]||f}</label>`).join("");
 }
+function setFeat(v){const until=v.featured_until&&v.featured_until>Date.now()?new Date(v.featured_until).toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}):"";
+  const thanks=new URLSearchParams(location.search).get("featured")==="thanks";if(thanks)history.replaceState(null,"",location.pathname);
+  $("feat").classList.toggle("on",!!until||thanks);$("featBtn").hidden=!!v.subscribed||thanks;$("featMng").hidden=!v.has_billing;
+  if(thanks&&!v.subscribed){$("featT").textContent="Thanks! You're now Featured";$("featH").textContent="Payment received. Your Featured label will appear within a minute or two.";return}
+  if(v.subscribed){$("featT").textContent="You're Featured";$("featH").textContent=`£19 a month, renews automatically${until?` (paid up to ${until})`:""}. You appear at the top of your town page and in nearby searches.`}
+  else if(until){$("featT").textContent="You're Featured until "+until;$("featH").textContent="Your subscription has ended, so the Featured label will go after this date. You can start it again any time.";$("featBtn").textContent="Start again"}}
+async function featGo(action,btn){btn.disabled=true;const old=btn.textContent;btn.textContent="Opening…";
+  const r=await fetch("/api/featured",{method:"POST",headers:{"content-type":"application/json","x-club-session":session},body:JSON.stringify({action})});const j=await r.json().catch(()=>({}));
+  if(r.status===401){save("");return showLogin("Your sign-in has expired. Enter your email for a new link.")}
+  if(j.url){location.href=j.url;return}btn.disabled=false;btn.textContent=old;$("featH").textContent=j.error||"Couldn't open the payment page. Try again."}
+$("featBtn").addEventListener("click",()=>featGo("checkout",$("featBtn")));$("featMng").addEventListener("click",()=>featGo("portal",$("featMng")));
 function setVis(h){$("vis").classList.toggle("off",h);$("visState").textContent=h?"hidden":"showing";
   $("visHint").textContent=h?"Players can't find you on All Access Padel, and your page is out of search results. Show it again any time.":"Players can find you in search, on the map and on town pages.";
   $("visBtn").textContent=h?"Show my listing":"Hide my listing";$("visBtn").dataset.h=h?"1":""}

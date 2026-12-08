@@ -53,7 +53,8 @@ CREATE TABLE IF NOT EXISTS venues (
   claimed INTEGER DEFAULT 0,
   added INTEGER,
   instagram TEXT, facebook TEXT, tiktok TEXT, x TEXT,
-  hidden INTEGER DEFAULT 0 -- 1 = the verified club has hidden its listing
+  hidden INTEGER DEFAULT 0,
+  stripe_customer TEXT, stripe_sub TEXT -- Featured listing subscription (Stripe) -- 1 = the verified club has hidden its listing
 );
 CREATE INDEX IF NOT EXISTS idx_venues_latlng ON venues (lat, lng);
 CREATE TABLE IF NOT EXISTS import_tokens (token TEXT PRIMARY KEY, created INTEGER);

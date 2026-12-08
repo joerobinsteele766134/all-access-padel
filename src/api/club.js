@@ -27,7 +27,7 @@ export async function onRequestGet({ request, env }) {
   const no = needDb(env); if (no) return no;
   const c = await claimFor(request, env);
   if (!c) return json({ error: "Please sign in again." }, 401);
-  const v = await env.DB.prepare(`SELECT id, name, postcode, district, IFNULL(hidden, 0) AS hidden, ${EDITABLE.join(", ")} FROM venues WHERE id = ?`).bind(c.venue_id).first();
+  const v = await env.DB.prepare(`SELECT id, name, postcode, district, IFNULL(hidden, 0) AS hidden, featured_until, CASE WHEN stripe_sub IS NOT NULL THEN 1 ELSE 0 END AS subscribed, CASE WHEN stripe_customer IS NOT NULL THEN 1 ELSE 0 END AS has_billing, ${EDITABLE.join(", ")} FROM venues WHERE id = ?`).bind(c.venue_id).first();
   const pending = await env.DB.prepare("SELECT COUNT(*) AS n FROM venue_edits WHERE venue_id = ? AND status = 'pending'").bind(c.venue_id).first();
   return json({ venue: v, contact: c.name, pending: pending?.n || 0, facilities: FACILITIES });
 }
